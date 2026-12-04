@@ -46,6 +46,9 @@ button:disabled{opacity:.55}
 </main>
 <script>
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxHd-ZVYQ_kmtptkDBo6cKUSZtoDQNeDde3pgDRw56kPRDwXTL3LrJr2waqIcGwjhpCZw/exec";
+const GROUP = (new URLSearchParams(location.search).get("g") || "").toLowerCase();
+// Count this opening. A failure here never affects the form.
+fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ open: true, g: GROUP }) }).catch(() => {});
 const $ = id => document.getElementById(id);
 const digits = s => s.replace(/[०-९]/g, c => "०१२३४५६७८९".indexOf(c)).trim();
 const picked = n => (document.querySelector("input[name=" + n + "]:checked") || {}).value || "";
@@ -54,7 +57,7 @@ $("f").onsubmit = async ev => {
   let ok = true;
   const set = (id, good, msg) => { $(id).textContent = good ? "" : msg; if (!good) ok = false; };
   const d = {
-    udise: digits($("udise").value), school: $("school").value.trim(),
+    g: GROUP, udise: digits($("udise").value), school: $("school").value.trim(),
     consumer: digits($("consumer").value),
     supplier: picked("supplier"), meter: picked("meter"), power: picked("power"),
     mobile: digits($("mobile").value)
