@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>माझी शाळा, माझी वीज</title>
+<meta name="description" content="फक्त १ मिनिटात शाळेच्या विजेची माहिती भरा.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="mr_IN">
+<meta property="og:title" content="माझी शाळा, माझी वीज">
+<meta property="og:description" content="फक्त १ मिनिटात शाळेच्या विजेची माहिती भरा. ही लिंक इतर शाळांच्या ग्रुपमध्ये शेअर करा.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f7fa;color:#1b2430;font:16px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:1.35rem;margin:6px 0}
+.card{background:#fff;border:1px solid #d5dce5;border-radius:12px;padding:14px;margin-bottom:14px}
+.q{display:block;font-weight:600;margin-bottom:6px}
+input[type=text],input[type=tel]{width:100%;padding:12px;font-size:1.05rem;border:1px solid #d5dce5;border-radius:8px}
+.choices{display:flex;gap:10px}
+.choices label{flex:1;border:1px solid #d5dce5;border-radius:8px;padding:12px;text-align:center;font-weight:600}
+button{width:100%;padding:14px;font-size:1.05rem;font-weight:700;color:#fff;background:#0b5ea8;border:0;border-radius:10px}
+button:disabled{opacity:.55}
+.err{color:#c62828;font-size:.9rem;margin-top:4px}
+#done{display:none;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div id="formWrap">
+<h1>⚡ माझी शाळा, माझी वीज</h1>
+<p>फक्त १ मिनिट लागेल.</p>
+<form id="f" novalidate>
+<div class="card"><label class="q" for="udise">१. UDISE क्रमांक (११ अंक)</label><input id="udise" type="tel" maxlength="11" autocomplete="off"><div class="err" id="e-udise"></div></div>
+<div class="card"><label class="q" for="school">२. शाळेचे नाव</label><input id="school" type="text" maxlength="150"><div class="err" id="e-school"></div></div>
+<div class="card"><span class="q">३. वीज पुरवठादार कोण आहे?</span><div class="choices"><label><input type="radio" name="supplier" value="महावितरण (MSEB)"> महावितरण (MSEB)</label><label><input type="radio" name="supplier" value="टोरंट पॉवर"> टोरंट पॉवर</label></div><div class="err" id="e-supplier"></div></div>
+<div class="card"><span class="q">४. शाळेत वीज मीटर आहे का?</span><div class="choices"><label><input type="radio" name="meter" value="होय"> होय</label><label><input type="radio" name="meter" value="नाही"> नाही</label></div><div class="err" id="e-meter"></div></div>
+<div class="card"><label class="q" for="consumer">५. वीज ग्राहक क्रमांक (जुन्या किंवा नवीन कोणत्याही वीज बिलावरून लिहा)</label><input id="consumer" type="tel" maxlength="14" autocomplete="off"><div class="err" id="e-consumer"></div></div>
+<div class="card"><span class="q">६. शाळेत वीज चालू आहे का?</span><div class="choices"><label><input type="radio" name="power" value="होय"> होय</label><label><input type="radio" name="power" value="नाही"> नाही</label></div><div class="err" id="e-power"></div></div>
+<div class="card"><label class="q" for="mobile">७. शिक्षकाचा मोबाईल क्रमांक (१० अंक)</label><input id="mobile" type="tel" maxlength="10" autocomplete="tel-national"><div class="err" id="e-mobile"></div></div>
+<button type="submit" id="submitBtn">माहिती पाठवा</button>
+<div class="err" id="e-submit"></div>
+</form>
+</div>
+<div id="done" class="card"><h1>✔ धन्यवाद!</h1><p>तुमची माहिती मिळाली.</p><p>ही लिंक इतर शाळांच्या ग्रुपमध्ये शेअर करा.</p></div>
+</main>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxHd-ZVYQ_kmtptkDBo6cKUSZtoDQNeDde3pgDRw56kPRDwXTL3LrJr2waqIcGwjhpCZw/exec";
+const $ = id => document.getElementById(id);
+const digits = s => s.replace(/[०-९]/g, c => "०१२३४५६७८९".indexOf(c)).trim();
+const picked = n => (document.querySelector("input[name=" + n + "]:checked") || {}).value || "";
+$("f").onsubmit = async ev => {
+  ev.preventDefault();
+  let ok = true;
+  const set = (id, good, msg) => { $(id).textContent = good ? "" : msg; if (!good) ok = false; };
+  const d = {
+    udise: digits($("udise").value), school: $("school").value.trim(),
+    consumer: digits($("consumer").value),
+    supplier: picked("supplier"), meter: picked("meter"), power: picked("power"),
+    mobile: digits($("mobile").value)
+  };
+  set("e-udise", /^\d{11}$/.test(d.udise), "UDISE क्रमांक ११ अंकी असावा.");
+  set("e-school", d.school.length >= 3, "शाळेचे नाव लिहा.");
+  set("e-supplier", d.supplier, "पुरवठादार निवडा.");
+  set("e-meter", d.meter, "होय किंवा नाही निवडा.");
+  set("e-consumer", (d.meter === "नाही" && !d.consumer) || /^\d{6,14}$/.test(d.consumer), "ग्राहक क्रमांक आवश्यक आहे (६ ते १४ अंक).");
+  set("e-power", d.power, "होय किंवा नाही निवडा.");
+  set("e-mobile", /^[6-9]\d{9}$/.test(d.mobile), "१० अंकी मोबाईल क्रमांक लिहा.");
+  $("e-submit").textContent = ok ? "" : "वरील लाल अक्षरांतील माहिती दुरुस्त करा.";
+  if (!ok) return;
+  if (ENDPOINT.startsWith("PASTE_")) { $("e-submit").textContent = "फॉर्म अजून जोडलेला नाही."; return; }
+  const b = $("submitBtn"); b.disabled = true; b.textContent = "पाठवत आहे…";
+  try {
+    const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
+    if (!(await r.json()).ok) throw new Error();
+    $("formWrap").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
+  } catch (e) {
+    $("e-submit").textContent = "माहिती पाठवता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.";
+    b.disabled = false; b.textContent = "माहिती पाठवा";
+  }
+};
+</script>
+</body>
+</html>
