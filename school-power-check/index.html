@@ -42,7 +42,7 @@ button:disabled{opacity:.55}
 <div class="err" id="e-submit"></div>
 </form>
 </div>
-<div id="done" class="card"><h1>✔ धन्यवाद!</h1><p>तुमची माहिती मिळाली.</p><p>ही लिंक इतर शाळांच्या ग्रुपमध्ये शेअर करा.</p></div>
+<div id="done" class="card"><h1>✔ धन्यवाद!</h1><p>तुमची माहिती मिळाली.</p><p>ही लिंक इतर शाळांच्या ग्रुपमध्ये शेअर करा.</p><button type="button" id="shareBtn">इतर शिक्षकांना पाठवा</button></div>
 </main>
 <script>
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbxHd-ZVYQ_kmtptkDBo6cKUSZtoDQNeDde3pgDRw56kPRDwXTL3LrJr2waqIcGwjhpCZw/exec";
@@ -76,6 +76,8 @@ $("f").onsubmit = async ev => {
   try {
     const r = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
     if (!(await r.json()).ok) throw new Error();
+    const link = location.origin + location.pathname + "?g=u" + d.udise;
+    $("shareBtn").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent("⚡ माझी शाळा, माझी वीज\nआपल्या शाळेची वीज माहिती भरा. फक्त १ मिनिट लागेल.\n" + link); };
     $("formWrap").style.display = "none"; $("done").style.display = "block"; scrollTo(0, 0);
   } catch (e) {
     $("e-submit").textContent = "माहिती पाठवता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा.";
